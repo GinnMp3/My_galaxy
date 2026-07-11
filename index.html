@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galaxy of Love 3D - Super Edition</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body, html {
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            background-color: #03020a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        /* Halaman Penyambut Awal (Welcome Screen) */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #05040f;
+            background-image: radial-gradient(circle at center, #110924 0%, #03020a 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        .welcome-content {
+            text-align: center;
+            padding: 20px;
+        }
+        .welcome-title {
+            color: #ffffff;
+            font-size: 26px;
+            font-weight: 300;
+            letter-spacing: 6px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(255, 105, 180, 0.4);
+            text-transform: uppercase;
+        }
+        .start-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(45deg, #ff1e56, #ff6584);
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 30, 86, 0.6);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .start-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 40px rgba(255, 30, 86, 0.9);
+        }
+        .sub-btn-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-top: 15px;
+            text-transform: uppercase;
+        }
+        .welcome-footer {
+            margin-top: 50px;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 11px;
+            letter-spacing: 3px;
+        }
+
+        /* Struktur Konten 3D & UI Utama */
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 25px;
+            background: radial-gradient(circle, transparent 20%, rgba(3, 2, 10, 0.7) 100%);
+        }
+        .header-zone {
+            text-align: center;
+            animation: fadeIn 2s ease-out;
+        }
+        h1 {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 300;
+            letter-spacing: 5px;
+            text-shadow: 0 0 15px rgba(255, 105, 180, 0.6);
+        }
+        .instruction {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        /* Kontrol Musik Kecil di Dalam Web */
+        .music-card {
+            pointer-events: auto;
+            align-self: center;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px 25px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            margin-bottom: 15px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .music-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 105, 180, 0.3);
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.15);
+        }
+        .play-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(45deg, #ff6584, #ff8ebb);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            box-shadow: 0 3px 10px rgba(255, 101, 132, 0.4);
+        }
+        .music-info {
+            color: white;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <!-- Memuat Three.js dan OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+    <!-- HALAMAN PENYAMBUT UTAMA -->
+    <div id="welcome-screen">
+        <div class="welcome-content">
+            <div class="welcome-title">Enter My Galaxy</div>
+            <button class="start-btn" id="startBtn">◀️</button>
+            <div class="sub-btn-text">Klik untuk memutar musik & masuk</div>
+            <div class="welcome-footer">web by Ginn</div>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div class="overlay">
+        <div class="header-zone">
+            <h1>INTERACTIVE GALAXY</h1>
+            <p class="instruction">Sentuh & Geser untuk memutar • Cubit/Scroll untuk Zoom Terbuka Lebar</p>
+        </div>
+        
+        <div class="music-card">
+            <button class="play-btn" id="playBtn">⏸</button>
+            <div class="music-info">
+                <p style="font-weight: 600;">Penjaga Hati</p>
+                <p style="opacity: 0.5; font-size: 9px;">web by Ginn</p>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.image2url.com/r2/default/audio/1783772524220-4fc850f7-2ce7-4456-9408-4af0819ed02c.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        // --- Setup Audio & Logika Welcome Screen ---
+        const audio = document.getElementById('bgMusic');
+        const playBtn = document.getElementById('playBtn');
+        const startBtn = document.getElementById('startBtn');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        
+        // Logika ketika tombol bulat pertama kali diklik
+        startBtn.addEventListener('click', () => {
+            audio.play().catch(e => console.log("Audio play diblokir browser:", e));
+            
+            // Hilangkan halaman penyambut dengan transisi halus
+            welcomeScreen.style.opacity = '0';
+            welcomeScreen.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                welcomeScreen.style.display = 'none';
+            }, 1000);
+        });
+        
+        // Tombol kontrol kecil di dalam ruang galaksi
+        playBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                playBtn.innerText = "⏸";
+            } else {
+                audio.pause();
+                playBtn.innerText = "◀️";
+            }
+        });
+
+        // --- Setup Scene 3D ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x03020a, 0.006); 
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
+        camera.position.set(0, 35, 75); 
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        container.appendChild(renderer.domElement);
+
+        // --- Orbit Controls ---
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true; 
+        controls.dampingFactor = 0.05;
+        controls.maxDistance = 250;  
+        controls.minDistance = 5;    
+
+        // --- Pencahayaan ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+        scene.add(ambientLight);
+
+        const centerLight = new THREE.PointLight(0xff69b4, 6, 100);
+        centerLight.position.set(0, 0, 5);
+        scene.add(centerLight);
+
+        const topLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        topLight.position.set(5, 20, 15);
+        scene.add(topLight);
+
+        // --- Group Pengikat Utama (Hati + Teks di Atasnya) ---
+        const mainHeartGroup = new THREE.Group();
+        scene.add(mainHeartGroup);
+
+        // --- Membuat Love 3D Utama ---
+        const heartShape = new THREE.Shape();
+        const x = 0, y = 0;
+        heartShape.moveTo(x + 2.5, y + 2.5);
+        heartShape.bezierCurveTo(x + 2.5, y + 2.5, x + 2, y, x, y);
+        heartShape.bezierCurveTo(x - 3, y, x - 3, y + 3.5, x - 3, y + 3.5);
+        heartShape.bezierCurveTo(x - 3, y + 5.5, x - 1, y + 7.7, x + 2.5, y + 9.5);
+        heartShape.bezierCurveTo(x + 6, y + 7.7, x + 8, y + 5.5, x + 8, y + 3.5);
+        heartShape.bezierCurveTo(x + 8, y + 3.5, x + 8, y, x + 5, y);
+        heartShape.bezierCurveTo(x + 3.5, y, x + 2.5, y + 2.5, x + 2.5, y + 2.5);
+
+        const extrudeSettings = { depth: 4.0, bevelEnabled: true, bevelSegments: 10, steps: 4, bevelSize: 0.7, bevelThickness: 0.7 };
+        const heartGeometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+        heartGeometry.center();
+
+        const heartMaterial = new THREE.MeshStandardMaterial({
+            color: 0xff1e56,
+            roughness: 0.1,
+            metalness: 0.8,
+            emissive: 0x440011
+        });
+        const heartMesh = new THREE.Mesh(heartGeometry, heartMaterial);
+        heartMesh.rotation.z = Math.PI; 
+        mainHeartGroup.add(heartMesh);
+
+        // --- Membuat Teks "MY GALAXY" Besar dan Tebal 3D ---
+        const create3DTextGroup = (text) => {
+            const textGroup = new THREE.Group();
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.font = 'bold 50px "Georgia", "Playfair Display", serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(255, 50, 120, 1)';
+            ctx.shadowBlur = 20;
+            ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+            
+            const tex = new THREE.CanvasTexture(canvas);
+            
+            // Efek tumpukan ekstrusi 3D nyata
+            const layers = 14; 
+            const layerSpacing = 0.08; 
+            
+            for(let i = 0; i < layers; i++) {
+                const textGeo = new THREE.PlaneGeometry(13.5, 3.3); 
+                const textMat = new THREE.MeshBasicMaterial({
+                    map: tex,
+                    transparent: true,
+                    side: THREE.DoubleSide,
+                    depthWrite: i === 0 
+                });
+                
+                if (i > 0) {
+                    textMat.color.setScalar(1.0 - (i / layers) * 0.5); 
+                }
+                
+                const layerMesh = new THREE.Mesh(textGeo, textMat);
+                layerMesh.position.z = (i - (layers / 2)) * layerSpacing;
+                textGroup.add(layerMesh);
+            }
+            return textGroup;
+        };
+
+        const text3D = create3DTextGroup('MY GALAXY');
+        text3D.position.set(0, 7.5, 0); 
+        mainHeartGroup.add(text3D);
+
+
+        // --- Daftar Link Foto Koleksi Anda ---
+        const rawPhotoUrls = [
+            'https://cdn.phototourl.com/member/2026-07-11-8b62073f-0033-4b35-bb12-e4a17967c1df.jpg',
+            'https://cdn.phototourl.com/free/2026-07-11-425a2fe9-8af0-4b75-ba14-353d6d50370c.jpg',
+            'https://cdn.phototourl.com/free/2026-07-11-d0c1ee37-5617-4605-84bb-635ce3778d48.jpg',
+            'https://cdn.phototourl.com/free/2026-07-11-466da3eb-2711-4c7e-a360-f86490e7c98e.jpg',
+            'https://cdn.phototourl.com/free/2026-07-11-dc0a9a23-f6fd-4a7f-a737-3e219bf288e5.jpg',
+            'https://cdn.phototourl.com/free/2026-07-11-327ac844-3640-4a57-99e1-0825a600b6aa.jpg',
+            'https://cdn.phototourl.com/free/2026-07-11-a98f5a13-162b-4287-860c-1ade48d9940b.jpg',
+            'https://cdn.phototourl.com/free/2026-07-11-7935c33d-efb7-47fc-8c96-172f2744a7db.jpg',
+            'https://cdn.phototourl.com/free/2026-07-11-4ed83fce-576e-4578-a94e-255480a7baa9.jpg',
+            'https://cdn.phototourl.com/free/2026-07-11-6c2e3f10-2d02-421a-85ba-232708b03928.jpg'
+        ];
+
+        const textureLoader = new THREE.TextureLoader();
+        textureLoader.crossOrigin = 'anonymous';
+
+        const galaxyDisk = new THREE.Group();
+        scene.add(galaxyDisk);
+
+        const photoGeometry = new THREE.PlaneGeometry(1.4, 1.8); 
+        const photoArray = [];
+        
+        const multiplier = 60; 
+        let totalCount = 0;
+
+        rawPhotoUrls.forEach((url) => {
+            const secureUrl = 'https://images.weserv.nl/?url=' + url;
+            const tex = textureLoader.load(secureUrl);
+            const photoMaterial = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+
+            for(let k = 0; k < multiplier; k++) {
+                const photoMesh = new THREE.Mesh(photoGeometry, photoMaterial);
+                
+                const randOffset = Math.random() * Math.PI * 2;
+                const angle = (totalCount / (rawPhotoUrls.length * multiplier)) * Math.PI * 2 * 6.0 + randOffset;
+                const radius = 9 + Math.random() * 36; 
+                
+                photoMesh.position.x = Math.cos(angle) * radius;
+                photoMesh.position.y = (Math.random() - 0.5) * 12; 
+                photoMesh.position.z = Math.sin(angle) * radius;
+                
+                photoMesh.userData = {
+                    angle: angle,
+                    radius: radius,
+                    speed: 0.001 + (1 / radius) * 0.02, 
+                    yWave: Math.random() * 10
+                };
+
+                galaxyDisk.add(photoMesh);
+                photoArray.push(photoMesh);
+                totalCount++;
+            }
+        });
+
+        // --- Membuat Partikel Latar Belakang ---
+        const createSparkleTexture = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 16; canvas.height = 16;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+            grad.addColorStop(0, 'rgba(255,255,255,1)');
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, 16, 16);
+            return new THREE.CanvasTexture(canvas);
+        };
+
+        const particleCount = 2500; 
+        const particleGeometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        const palette = [
+            new THREE.Color(0xffb3c6), 
+            new THREE.Color(0xff66b2), 
+            new THREE.Color(0xffffff), 
+            new THREE.Color(0xe0b0ff)  
+        ];
+
+        for (let i = 0; i < particleCount * 3; i += 3) {
+            positions[i] = (Math.random() - 0.5) * 260;
+            positions[i+1] = (Math.random() - 0.5) * 180;
+            positions[i+2] = (Math.random() - 0.5) * 260;
+
+            const clr = palette[Math.floor(Math.random() * palette.length)];
+            colors[i] = clr.r;
+            colors[i+1] = clr.g;
+            colors[i+2] = clr.b;
+        }
+
+        particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const particleMaterial = new THREE.PointsMaterial({
+            size: 0.45,
+            map: createSparkleTexture(),
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            vertexColors: true,
+            depthWrite: false
+        });
+
+        const starGalaxy = new THREE.Points(particleGeometry, particleMaterial);
+        scene.add(starGalaxy);
+
+        // --- Animasi Loop Kontinu ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            controls.update();
+
+            // Rotasi bersama-sama (Hati + Teks di atasnya)
+            mainHeartGroup.rotation.y = time * 0.22;
+            const pulse = 1.0 + Math.sin(time * 2.0) * 0.04;
+            mainHeartGroup.scale.set(pulse, pulse, pulse);
+
+            // Foto Mengorbit
+            photoArray.forEach(photo => {
+                photo.userData.angle += photo.userData.speed * 0.4;
+                photo.position.x = Math.cos(photo.userData.angle) * photo.userData.radius;
+                photo.position.z = Math.sin(photo.userData.angle) * photo.userData.radius;
+                
+                photo.position.y += Math.sin(time + photo.userData.yWave) * 0.005;
+                photo.lookAt(camera.position); 
+            });
+
+            starGalaxy.rotation.y = time * 0.008;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
